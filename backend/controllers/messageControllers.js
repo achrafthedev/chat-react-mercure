@@ -1,4 +1,5 @@
 const MessagesModel = require('../models/MessagesModel');
+const { publishToMercure } = require('../config/mercureConfig');
 
 exports.getAllMessages = (req, res,next) => {
     const userId = req.auth.userId;
@@ -30,12 +31,17 @@ exports.sendMessage = (req, res, next) => {
         .then(newMessage => {
             return newMessage.populate('sender receiver', '_id')
         })
-            .then(newMessage => {
-                return res.status(200).json({ message: newMessage });
-            })
-    .catch(error => {
-        res.status(500).json({ error: error.message });
-    });
+        .then(newMessage => {
+            // Publish message creation event to Mercure hub
+            const conversationId = [userId, friendId].sort().join('_');
+            const topic = `http://localhost:3001/conversations/${conversationId}`;
+            publishToMercure(topic, { type: 'message', message: newMessage });
+
+            return res.status(200).json({ message: newMessage });
+        })
+        .catch(error => {
+            res.status(500).json({ error: error.message });
+        });
 }
  
 exports.deleteDiscussion = (req, res, next) => {
@@ -50,6 +56,11 @@ exports.deleteDiscussion = (req, res, next) => {
     })
     .then((removedMessage) => {
         if (removedMessage) {
+            // Publish discussion deletion event to Mercure hub
+            const conversationId = [userId, friendId].sort().join('_');
+            const topic = `http://localhost:3001/conversations/${conversationId}`;
+            publishToMercure(topic, { type: 'deleted', senderId: userId });
+
             res.status(200).json({ message: 'Discussion supprimée avec succès !', removedMessage });
         } else {
             res.status(404).json({ message: 'Messages non trouvés !' });

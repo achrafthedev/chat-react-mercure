@@ -8,8 +8,11 @@ services:
       - "3001:3001"
     depends_on:
       - mongodb
+      - mercure
     environment:
-      MONGODB_URI: ${MONGODB_URI}
+      MONGODB_URI: mongodb://mongodb:27017/chat-mercure
+      MERCURE_PUBLISH_URL: http://mercure/.well-known/mercure
+      MERCURE_JWT_SECRET: '!ChangeThisMercureHubJWTSecretKey!'
     networks:
       - backend-network
 
@@ -27,6 +30,20 @@ services:
     image: "mongo:latest"
     ports:
       - "27017:27017"
+    networks:
+      - backend-network
+
+  mercure:
+    image: dunglas/mercure
+    restart: unless-stopped
+    environment:
+      MERCURE_PUBLISHER_JWT_KEY: '!ChangeThisMercureHubJWTSecretKey!'
+      MERCURE_SUBSCRIBER_JWT_KEY: '!ChangeThisMercureHubJWTSecretKey!'
+      MERCURE_EXTRA_DIRECTIVES: |
+        cors_origins *
+        publish_allowed_origins *
+    ports:
+      - "3002:80"
     networks:
       - backend-network
 

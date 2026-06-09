@@ -64,7 +64,6 @@ const Home: React.FC = () => {
       return response.json() 
     })
       .then(data => {
-        dispatch(setNotifications([]))
         if(data.groups){
           dispatch(setUser(data.userInfo));
           dispatch(setGroups(data.groups));
@@ -388,7 +387,7 @@ const Home: React.FC = () => {
         ( 
         <div className='flex flex-col h-screen'>
           <div className="content-center flex flex-row p-8 bg-indigo-950">
-            <div className='flex justify-center basis-1/6 text-white'  onClick={() => (setSearchMessage(''), setDisplayAddedGroups([]), setDisplayNotAddedGroups([]), setDisplayFriends([]), setDisplayUsers([]), dispatch(setNotifications([])))}>
+            <div className='flex justify-center basis-1/6 text-white'  onClick={() => (setSearchMessage(''), setDisplayAddedGroups([]), setDisplayNotAddedGroups([]), setDisplayFriends([]), setDisplayUsers([]))}>
               <DisplayUserInfos user={user}></DisplayUserInfos>
             </div>
             <div className='flex justify-center basis-1/2 static'>
@@ -397,11 +396,11 @@ const Home: React.FC = () => {
             <div className='basis-1/6 text-white static'>
               <DisplayNotificationsButton showNotifications={showNotifications} notifications={notifications} deleteAllNotifications={deleteAllNotifications}></DisplayNotificationsButton>
             </div>
-            <div className='flex justify-center basis-1/6 text-white'  onClick={() => (setSearchMessage(''), setDisplayAddedGroups([]), setDisplayNotAddedGroups([]), setDisplayFriends([]), setDisplayUsers([]), dispatch(setNotifications([])))}>
+            <div className='flex justify-center basis-1/6 text-white'  onClick={() => (setSearchMessage(''), setDisplayAddedGroups([]), setDisplayNotAddedGroups([]), setDisplayFriends([]), setDisplayUsers([]))}>
               <NavBarButton buttonFunction={logout} buttonName='Se déconnecter'></NavBarButton>
             </div>
           </div>
-          <div className="flex-1 flex flex-row"  onClick={() => (setSearchMessage(''), setDisplayAddedGroups([]), setDisplayNotAddedGroups([]), setDisplayFriends([]), setDisplayUsers([]), dispatch(setNotifications([])))}>
+          <div className="flex-1 flex flex-row"  onClick={() => (setSearchMessage(''), setDisplayAddedGroups([]), setDisplayNotAddedGroups([]), setDisplayFriends([]), setDisplayUsers([]))}>
             <div className='basis-1/4 border-x-2 border-t-2 bg-blue-50'>
               <div className='pt-8'>
                 <DisplayFriends user={user} deleteFriend={deleteFriend} discussions={discussions}></DisplayFriends>

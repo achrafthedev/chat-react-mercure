@@ -1,5 +1,6 @@
 const NotificationsModel = require('../models/NotificationsModel');
 const UsersModel = require('../models/UsersModel');
+const { publishToMercure } = require('../config/mercureConfig');
 
 exports.createNotification = (req, res, next) => {
     const userId = req.auth.userId;
@@ -13,11 +14,15 @@ exports.createNotification = (req, res, next) => {
             return UsersModel.findById(userId)
             .then(user => { 
                 const newNotification = new NotificationsModel({
-                message: `Vous avez reçu un nouveau message de ${user.prenom} ${user.nom}`,
-                receiver: friendId
+                    message: `Vous avez reçu un nouveau message de ${user.prenom} ${user.nom}`,
+                    receiver: friendId
                 })
                 return newNotification.save()
-                .then(() => {
+                .then((savedNotification) => {
+                    // Publish notification event to Mercure hub
+                    const topic = `http://localhost:3001/notifications/${friendId}`;
+                    publishToMercure(topic, { type: 'notification', notification: savedNotification });
+
                     return res.status(200).json({message: 'Notification crée avec succès'})
                 })
             })
@@ -44,6 +49,10 @@ exports.deleteAllNotifications = (req, res, next) => {
 
     NotificationsModel.deleteMany({receiver: userId})
     .then(() => {
+        // Publish clear notifications event to Mercure hub
+        const topic = `http://localhost:3001/notifications/${userId}`;
+        publishToMercure(topic, { type: 'clear' });
+
         res.status(200).json({message:'Notifications supprimées avec succès!'})
     })
     .catch(error => {
